@@ -6,7 +6,7 @@ use std::time::Duration;
 #[cfg(any(feature = "query", feature = "form", feature = "json"))]
 use serde::Serialize;
 #[cfg(feature = "json")]
-use serde_json;
+use sonic_rs;
 
 use super::body::Body;
 use super::client::{Client, Pending};
@@ -466,7 +466,7 @@ impl RequestBuilder {
     pub fn json<T: Serialize + ?Sized>(mut self, json: &T) -> RequestBuilder {
         let mut error = None;
         if let Ok(ref mut req) = self.request {
-            match serde_json::to_vec(json) {
+            match sonic_rs::to_vec(json) {
                 Ok(body) => {
                     req.headers_mut()
                         .entry(CONTENT_TYPE)
@@ -950,7 +950,7 @@ mod tests {
     use header::{Host, Headers, ContentType};
     use std::collections::HashMap;
     use serde_urlencoded;
-    use serde_json;
+    use sonic_rs;
 
     #[test]
     fn basic_get_request() {
@@ -1124,7 +1124,7 @@ mod tests {
 
         let buf = body::read_to_string(r.body.unwrap()).unwrap();
 
-        let body_should_be = serde_json::to_string(&json_data).unwrap();
+        let body_should_be = sonic_rs::to_string(&json_data).unwrap();
         assert_eq!(buf, body_should_be);
     }
 

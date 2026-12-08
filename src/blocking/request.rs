@@ -6,7 +6,7 @@ use http::{request::Parts, Request as HttpRequest, Version};
 #[cfg(any(feature = "query", feature = "form", feature = "json"))]
 use serde::Serialize;
 #[cfg(feature = "json")]
-use serde_json;
+use sonic_rs;
 
 use super::body::{self, Body};
 #[cfg(feature = "multipart")]
@@ -521,7 +521,7 @@ impl RequestBuilder {
     pub fn json<T: Serialize + ?Sized>(mut self, json: &T) -> RequestBuilder {
         let mut error = None;
         if let Ok(ref mut req) = self.request {
-            match serde_json::to_vec(json) {
+            match sonic_rs::to_vec(json) {
                 Ok(body) => {
                     req.headers_mut()
                         .entry(CONTENT_TYPE)
@@ -702,7 +702,7 @@ mod tests {
     use crate::header::{ACCEPT, HOST};
     #[cfg(feature = "query")]
     use std::collections::BTreeMap;
-    #[cfg(feature = "form")]
+    #[cfg(any(feature = "form", feature = "json"))]
     use std::collections::HashMap;
 
     #[test]
@@ -946,7 +946,7 @@ mod tests {
 
         let buf = body::read_to_string(r.body_mut().take().unwrap()).unwrap();
 
-        let body_should_be = serde_json::to_string(&json_data).unwrap();
+        let body_should_be = sonic_rs::to_string(&json_data).unwrap();
         assert_eq!(buf, body_should_be);
     }
 
@@ -972,7 +972,7 @@ mod tests {
         let json_data = MyStruct;
         let err = r.json(&json_data).build().unwrap_err();
         assert!(err.is_builder()); // well, duh ;)
-        assert!(err.source().unwrap().is::<serde_json::Error>());
+        assert!(err.source().unwrap().is::<sonic_rs::Error>());
     }
 
     #[test]
