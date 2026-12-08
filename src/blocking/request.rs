@@ -5,7 +5,7 @@ use std::time::Duration;
 use http::{request::Parts, Request as HttpRequest, Version};
 use serde::Serialize;
 #[cfg(feature = "json")]
-use serde_json;
+use sonic_rs;
 use serde_urlencoded;
 
 use super::body::{self, Body};
@@ -507,7 +507,7 @@ impl RequestBuilder {
     pub fn json<T: Serialize + ?Sized>(mut self, json: &T) -> RequestBuilder {
         let mut error = None;
         if let Ok(ref mut req) = self.request {
-            match serde_json::to_vec(json) {
+            match sonic_rs::to_vec(json) {
                 Ok(body) => {
                     if !req.headers().contains_key(CONTENT_TYPE) {
                         req.headers_mut()
@@ -687,7 +687,7 @@ mod tests {
     use crate::Method;
     use serde::Serialize;
     #[cfg(feature = "json")]
-    use serde_json;
+    use sonic_rs;
     use serde_urlencoded;
     use std::collections::{BTreeMap, HashMap};
     use std::time::Duration;
@@ -928,7 +928,7 @@ mod tests {
 
         let buf = body::read_to_string(r.body_mut().take().unwrap()).unwrap();
 
-        let body_should_be = serde_json::to_string(&json_data).unwrap();
+        let body_should_be = sonic_rs::to_string(&json_data).unwrap();
         assert_eq!(buf, body_should_be);
     }
 
@@ -954,7 +954,7 @@ mod tests {
         let json_data = MyStruct;
         let err = r.json(&json_data).build().unwrap_err();
         assert!(err.is_builder()); // well, duh ;)
-        assert!(err.source().unwrap().is::<serde_json::Error>());
+        assert!(err.source().unwrap().is::<sonic_rs::Error>());
     }
 
     #[test]

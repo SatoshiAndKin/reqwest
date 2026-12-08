@@ -6,7 +6,7 @@ use bytes::Bytes;
 use http::{request::Parts, Method, Request as HttpRequest};
 use serde::Serialize;
 #[cfg(feature = "json")]
-use serde_json;
+use sonic_rs;
 use url::Url;
 use web_sys::{RequestCache, RequestCredentials};
 
@@ -218,7 +218,7 @@ impl RequestBuilder {
     pub fn json<T: Serialize + ?Sized>(mut self, json: &T) -> RequestBuilder {
         let mut error = None;
         if let Ok(ref mut req) = self.request {
-            match serde_json::to_vec(json) {
+            match sonic_rs::to_vec(json) {
                 Ok(body) => {
                     req.headers_mut()
                         .insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
