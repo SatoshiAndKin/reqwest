@@ -41,7 +41,7 @@ pub async fn run() -> Result<JsValue, JsValue> {
         .await?;
 
     let text = res.text().await?;
-    let branch_info: Branch = serde_json::from_str(&text).unwrap();
+    let branch_info: Branch = sonic_rs::from_str(&text).unwrap();
 
     Ok(JsValue::from_serde(&branch_info).unwrap())
 }
