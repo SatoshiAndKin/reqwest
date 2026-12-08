@@ -14,5 +14,6 @@ reqwest = {path = "../../"}
 serde = { version = "1.0.101", features = ["derive"] }
 serde_derive = "^1.0.59"
 wasm-bindgen-futures = "0.4.1"
-serde_json = "1.0.41"
+sonic-rs = "0.5.12"
+getrandom = { version = "0.3", features = ["wasm_js"] }
 wasm-bindgen = { version = "0.2.51", features = ["serde-serialize"]  }

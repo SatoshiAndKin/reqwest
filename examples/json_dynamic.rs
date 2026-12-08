@@ -9,9 +9,9 @@
 // `tokio = { version = "1", features = ["full"] }`
 #[tokio::main]
 async fn main() -> Result<(), reqwest::Error> {
-    let echo_json: serde_json::Value = reqwest::Client::new()
+    let echo_json: sonic_rs::Value = reqwest::Client::new()
         .post("https://jsonplaceholder.typicode.com/posts")
-        .json(&serde_json::json!({
+        .json(&sonic_rs::json!({
             "title": "Reqwest.rs",
             "body": "https://docs.rs/reqwest",
             "userId": 1

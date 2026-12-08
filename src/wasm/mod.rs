@@ -6,6 +6,10 @@ use wasm_bindgen::prelude::{wasm_bindgen, Closure};
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{AbortController, AbortSignal};
 
+// Select the browser entropy backend used by Sonic.
+#[cfg(feature = "json")]
+use getrandom as _;
+
 mod body;
 mod client;
 /// TODO
