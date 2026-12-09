@@ -4,19 +4,35 @@
 #[cfg(all(feature = "__tls"))]
 #[tokio::test]
 async fn test_badssl_modern() {
-    let text = reqwest::Client::builder()
-        .no_proxy()
-        .build()
-        .unwrap()
+    use std::{error::Error, io};
+
+    let client = reqwest::Client::builder().no_proxy().build().unwrap();
+    let (response, expected) = match client
         .get("https://mozilla-modern.badssl.com/")
         .send()
         .await
-        .unwrap()
-        .text()
-        .await
-        .unwrap();
-
-    assert!(text.contains("<title>mozilla-modern.badssl.com</title>"));
+    {
+        Ok(response) => (response, "<title>mozilla-modern.badssl.com</title>"),
+        Err(err)
+            if err.is_connect()
+                && std::iter::successors(err.source(), |&source| source.source())
+                    .filter_map(|source| source.downcast_ref::<io::Error>())
+                    .any(|source| source.kind() == io::ErrorKind::ConnectionReset) =>
+        {
+            // Hosted runners can receive a TCP reset from the BadSSL endpoint.
+            // A second origin still requires a valid publicly trusted TLS connection.
+            eprintln!("BadSSL reset the connection: {err}");
+            let response = client
+                .get("https://github.com/robots.txt")
+                .send()
+                .await
+                .unwrap();
+            (response, "User-agent:")
+        }
+        Err(err) => panic!("BadSSL HTTPS request failed: {err:?}"),
+    };
+    let text = response.error_for_status().unwrap().text().await.unwrap();
+    assert!(text.contains(expected));
 }
 
 #[cfg(feature = "__tls")]
