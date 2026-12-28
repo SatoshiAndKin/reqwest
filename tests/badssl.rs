@@ -1,13 +1,19 @@
 #![cfg(not(target_arch = "wasm32"))]
 #![cfg(not(feature = "rustls-no-provider"))]
 #![cfg(any(feature = "__rustls-aws-lc-rs", feature = "__native-tls"))]
+#![cfg(feature = "__tls")]
 
-#[cfg(all(feature = "__tls"))]
+use std::time::Duration;
+
 #[tokio::test]
 async fn test_badssl_modern() {
     use std::error::Error;
 
-    let client = reqwest::Client::builder().no_proxy().build().unwrap();
+    let client = reqwest::Client::builder()
+        .no_proxy()
+        .timeout(Duration::from_secs(15))
+        .build()
+        .unwrap();
     let (response, expected) = match client
         .get("https://mozilla-modern.badssl.com/")
         .send()
@@ -31,7 +37,6 @@ async fn test_badssl_modern() {
     assert!(text.contains(expected));
 }
 
-#[cfg(feature = "__tls")]
 fn is_connection_reset(mut source: Option<&(dyn std::error::Error + 'static)>) -> bool {
     use std::io::{Error, ErrorKind};
 
@@ -50,7 +55,6 @@ fn is_connection_reset(mut source: Option<&(dyn std::error::Error + 'static)>) -
     false
 }
 
-#[cfg(feature = "__tls")]
 #[test]
 fn nested_connection_errors_preserve_the_original_kind() {
     use std::io::{Error, ErrorKind};
@@ -61,7 +65,6 @@ fn nested_connection_errors_preserve_the_original_kind() {
     assert!(!is_connection_reset(Some(&invalid)));
 }
 
-#[cfg(feature = "__tls")]
 mod local {
     use std::{net::SocketAddr, time::Duration};
     use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};

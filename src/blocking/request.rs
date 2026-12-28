@@ -702,7 +702,7 @@ mod tests {
     use crate::header::{ACCEPT, HOST};
     #[cfg(feature = "query")]
     use std::collections::BTreeMap;
-    #[cfg(feature = "form")]
+    #[cfg(any(feature = "form", feature = "json"))]
     use std::collections::HashMap;
 
     #[test]
