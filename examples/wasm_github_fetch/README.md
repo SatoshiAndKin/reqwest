@@ -1,15 +1,16 @@
 ## Example usage of Reqwest from WASM
 
-Install wasm-pack with
+Install the example tools with
 
     npm install
 
-Then you can build the example locally with:
-
+Then build and serve the example locally with:
 
     npm run serve
 
-and then visiting http://localhost:8080 in a browser should run the example!
+and then visiting http://localhost:8080 in a browser runs the example. Read the result in the browser console.
+
+Run `npm run build` to create the static files in `dist/`.
 
 
 This example is loosely based off of [this example](https://github.com/rustwasm/wasm-bindgen/blob/master/examples/fetch/src/lib.rs), an example usage of `fetch` from `wasm-bindgen`.
