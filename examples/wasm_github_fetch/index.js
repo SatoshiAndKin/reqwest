@@ -1,8 +1,8 @@
-const rust = import('./pkg');
+import init, { run } from './pkg/index.js';
 
-rust
-    .then(m => {
-        return m.run().then((data) => {
+init()
+    .then(() => {
+        return run().then((data) => {
             console.log(data);
 
             console.log("The latest commit to the wasm-bindgen %s branch is:", data.name);
