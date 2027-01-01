@@ -1,8 +1,9 @@
 ## Example usage of Reqwest from WASM
 
-Install the example tools with
+Install the published wasm-pack CLI and the example's JavaScript dependencies:
 
-    npm install
+    cargo install wasm-pack --version 0.15.2 --locked
+    npm ci
 
 Then build and serve the example locally with:
 
