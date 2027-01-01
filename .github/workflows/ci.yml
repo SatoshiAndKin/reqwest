@@ -306,6 +306,8 @@ jobs:
           cargo update -p prefix-trie --precise 0.8.4
           # Sonic's older ahash minimum uses the removed stdsimd feature.
           cargo update -p ahash --precise 0.8.7
+          # Use the first non-yanked FastStr with Sonic's required API.
+          cargo update -p faststr --precise 0.2.14
           cargo check
           cargo check --all-features
 
