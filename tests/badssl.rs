@@ -20,10 +20,10 @@ async fn test_badssl_modern() {
         .await
     {
         Ok(response) => (response, "<title>mozilla-modern.badssl.com</title>"),
-        Err(err) if err.is_connect() && is_connection_reset(err.source()) => {
-            // Hosted runners can receive a TCP reset from the BadSSL endpoint.
-            // A second origin still requires a valid publicly trusted TLS connection.
-            eprintln!("BadSSL reset the connection: {err}");
+        Err(err) if err.is_timeout() || (err.is_connect() && is_connection_reset(err.source())) => {
+            // The BadSSL endpoint can time out or reset connections on hosted runners.
+            // The alternate origin still requires certificate and hostname validation.
+            eprintln!("BadSSL endpoint unavailable: {err}");
             let response = client
                 .get("https://github.com/robots.txt")
                 .send()
