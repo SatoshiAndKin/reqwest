@@ -304,6 +304,8 @@ jobs:
           # fix up deps of deps, which don't properly specify minimum versions
           # hickory-proto -> prefix-trie
           cargo update -p prefix-trie --precise 0.8.4
+          # Sonic's older ahash minimum uses the removed stdsimd feature.
+          cargo update -p ahash --precise 0.8.7
           cargo check
           cargo check --all-features
 
