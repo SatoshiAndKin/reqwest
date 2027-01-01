@@ -2007,14 +2007,12 @@ mod socks {
         match proxy.uri().scheme_str() {
             Some("socks4") | Some("socks4a") => {
                 let mut svc = SocksV4::new(proxy_uri, http_connector);
-                let stream = Service::call(&mut svc, dst_uri)
-                    .await
-                    .map_err(|e| {
-                        super::proxy_connect(
-                            proxy.uri(),
-                            Box::new(SocksProxyError::SocksConnect(e.into())),
-                        )
-                    })?;
+                let stream = Service::call(&mut svc, dst_uri).await.map_err(|e| {
+                    super::proxy_connect(
+                        proxy.uri(),
+                        Box::new(SocksProxyError::SocksConnect(e.into())),
+                    )
+                })?;
                 Ok(stream.into_inner())
             }
             Some("socks5") | Some("socks5h") => {
@@ -2024,14 +2022,12 @@ mod socks {
                 } else {
                     SocksV5::new(proxy_uri, http_connector)
                 };
-                let stream = Service::call(&mut svc, dst_uri)
-                    .await
-                    .map_err(|e| {
-                        super::proxy_connect(
-                            proxy.uri(),
-                            Box::new(SocksProxyError::SocksConnect(e.into())),
-                        )
-                    })?;
+                let stream = Service::call(&mut svc, dst_uri).await.map_err(|e| {
+                    super::proxy_connect(
+                        proxy.uri(),
+                        Box::new(SocksProxyError::SocksConnect(e.into())),
+                    )
+                })?;
                 Ok(stream.into_inner())
             }
             _ => unreachable!(),
